@@ -11,6 +11,7 @@ import pytest
 spec = importlib.util.spec_from_file_location(
     "release_verifier", Path(__file__).parents[1] / "packaging" / "verify_release.py"
 )
+assert spec is not None and spec.loader is not None
 verifier = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(verifier)
 

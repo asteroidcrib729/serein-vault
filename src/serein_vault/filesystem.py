@@ -16,22 +16,29 @@ class AtomicOutput:
         self.destination = Path(destination).absolute()
         self.replace = replace
         self.temporary: Path | None = None
-        self.stream: BinaryIO | None = None
+        self._stream: BinaryIO | None = None
+
+    @property
+    def stream(self) -> BinaryIO:
+        if self._stream is None:
+            raise RuntimeError("AtomicOutput must be entered before accessing stream.")
+        return self._stream
 
     def __enter__(self):
         if not self.replace and self.destination.exists():
             raise VaultError("The output already exists. Choose a new filename.")
         fd, name = tempfile.mkstemp(prefix=".serein-", suffix=".tmp", dir=self.destination.parent)
         self.temporary = Path(name)
-        self.stream = os.fdopen(fd, "w+b")
+        self._stream = os.fdopen(fd, "w+b")
         return self
 
     def publish(self):
-        if self.stream is None or self.temporary is None:
+        if self._stream is None or self.temporary is None:
             raise RuntimeError("AtomicOutput must be entered before publishing.")
-        self.stream.flush()
-        os.fsync(self.stream.fileno())
-        self.stream.close()
+        self._stream.flush()
+        os.fsync(self._stream.fileno())
+        self._stream.close()
+        self._stream = None
         if self.replace:
             os.replace(self.temporary, self.destination)
         else:
@@ -60,8 +67,9 @@ class AtomicOutput:
                     os.close(directory)
 
     def __exit__(self, *_):
-        if self.stream is not None:
-            self.stream.close()
+        if self._stream is not None:
+            self._stream.close()
+            self._stream = None
         if self.temporary is not None:
             self.temporary.unlink(missing_ok=True)
 

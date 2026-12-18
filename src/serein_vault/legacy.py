@@ -29,7 +29,7 @@ class LegacyImporter:
             raise FormatError("The legacy key file exceeds 10 MiB.")
         try:
             data = json.loads(raw, object_pairs_hook=unique_object)
-        except (ValueError, UnicodeError, RecursionError) as exc:
+        except (ValueError, RecursionError) as exc:
             raise FormatError("The legacy key file contains invalid JSON.") from exc
         if not isinstance(data, dict) or not data or len(data) > 10000:
             raise FormatError("The legacy key file must contain 1–10,000 key records.")
@@ -42,7 +42,7 @@ class LegacyImporter:
                 if kind == "message":
                     token = base64.b64decode(reference.encode("ascii"), validate=True)
                     fernet.decrypt(token).decode("utf-8")
-            except (ValueError, UnicodeError, InvalidToken) as exc:
+            except (ValueError, InvalidToken) as exc:
                 raise FormatError(
                     "A legacy key or message is invalid. Nothing was imported."
                 ) from exc
@@ -86,7 +86,7 @@ class LegacyImporter:
                 .decrypt(base64.b64decode(record["token"].encode("ascii"), validate=True))
                 .decode("utf-8")
             )
-        except (ValueError, UnicodeError, InvalidToken) as exc:
+        except (ValueError, InvalidToken) as exc:
             raise AuthenticationError("The legacy message or key is damaged.") from exc
 
     def decrypt_file(self, record_id: str, source: Path, destination: Path):

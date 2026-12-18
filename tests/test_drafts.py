@@ -18,6 +18,7 @@ def publisher_module(monkeypatch):
     folder = Path(__file__).parents[1] / "packaging"
     monkeypatch.syspath_prepend(str(folder))
     spec = importlib.util.spec_from_file_location("draft_publisher", folder / "create_draft.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -97,6 +98,7 @@ def test_publish_keeps_draft_and_verifies_uploaded_bytes(publisher_module, bundl
             created.append(data)
             return {"id": 17, "draft": True, "target_commitish": SHA}
         if binary:
+            assert isinstance(data, bytes)
             asset = {
                 "name": parse_qs(urlparse(url).query)["name"][0],
                 "size": len(data),
@@ -140,6 +142,7 @@ def test_publish_rejects_wrong_uploaded_digest(publisher_module, bundle, monkeyp
     def request(method, url, data=None, *, binary=False):
         if not binary:
             return {"id": 17, "draft": True, "target_commitish": SHA}
+        assert isinstance(data, bytes)
         return {"digest": "sha256:" + "0" * 64, "size": len(data)}
 
     monkeypatch.setattr(publisher, "request", request)

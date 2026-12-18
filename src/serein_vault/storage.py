@@ -106,7 +106,14 @@ class EncryptedVault:
         return cls._load(path, username, password=password)
 
     @classmethod
-    def _load(cls, path: Path, username: str, *, password=None, recovery=None):
+    def _load(
+        cls,
+        path: Path,
+        username: str,
+        *,
+        password: str | None = None,
+        recovery: str | None = None,
+    ):
         vault = cls(path)
         if not vault.path.is_file():
             raise VaultError(
@@ -124,11 +131,14 @@ class EncryptedVault:
             length = struct.unpack(">I", payload[8:12])[0]
             if not 0 < length <= MAX_ACCOUNT_HEADER or len(payload) < 12 + length + 28:
                 raise FormatError("The account vault header is incomplete or invalid.")
-            vault._credentials = AccountEnvelope.parse(payload[12 : 12 + length])
+            credentials = AccountEnvelope.parse(payload[12 : 12 + length])
+            vault._credentials = credentials
             if recovery is None:
-                vault._key = vault._credentials.unlock(username, password)
+                if password is None:
+                    raise AuthenticationError(LOGIN_ERROR)
+                vault._key = credentials.unlock(username, password)
             else:
-                vault._key = vault._credentials.recover(recovery)
+                vault._key = credentials.recover(recovery)
             header = payload[: 12 + length]
             vault._decrypt_image(payload[12 + length :], header)
             vault._validate_schema()
@@ -143,9 +153,19 @@ class EncryptedVault:
             vault.close()
             raise
 
+    def _require_key(self) -> bytes:
+        if self._key is None:
+            raise VaultError("The vault is locked. Log in before continuing.")
+        return self._key
+
+    def _require_credentials(self) -> AccountEnvelope:
+        if self._credentials is None:
+            raise VaultError("The vault credentials are not loaded.")
+        return self._credentials
+
     def _decrypt_image(self, encrypted: bytes, header: bytes):
         try:
-            image = AESGCM(self._key).decrypt(encrypted[:12], encrypted[12:], header)
+            image = AESGCM(self._require_key()).decrypt(encrypted[:12], encrypted[12:], header)
         except InvalidTag as exc:
             raise AuthenticationError(LOGIN_ERROR) from exc
         self._connection = self._connect()
@@ -217,10 +237,10 @@ class EncryptedVault:
                 "The vault reached its 64 MiB limit. Use a separate vault for new records."
             )
         self._assert_current()
-        raw = self._credentials.encode()
+        raw = self._require_credentials().encode()
         header = VAULT_MAGIC + struct.pack(">I", len(raw)) + raw
         nonce = os.urandom(12)
-        payload = header + nonce + AESGCM(self._key).encrypt(nonce, image, header)
+        payload = header + nonce + AESGCM(self._require_key()).encrypt(nonce, image, header)
         with AtomicOutput(self.path, replace=replace) as output:
             output.stream.write(payload)
             output.publish()
@@ -316,9 +336,11 @@ class EncryptedVault:
         validate_password(new)
         with self.lock:
             owner = self.username
-            if not hmac.compare_digest(self._credentials.unlock(owner, current), self._key):
+            key = self._require_key()
+            existing = self._require_credentials()
+            if not hmac.compare_digest(existing.unlock(owner, current), key):
                 raise AuthenticationError("The current password is incorrect.")
-            credentials = self._credentials.change_password(owner, new, self._key)
+            credentials = existing.change_password(owner, new, key)
             with self.transaction() as connection:
                 connection.execute(
                     "UPDATE metadata SET value=? WHERE name='password_hash'", (password_hash(new),)
@@ -331,7 +353,9 @@ class EncryptedVault:
         validate_password(new_password)
         vault = cls._load(path, username, recovery=recovery)
         try:
-            credentials, new_recovery = AccountEnvelope.create(username, new_password, vault._key)
+            credentials, new_recovery = AccountEnvelope.create(
+                username, new_password, vault._require_key()
+            )
             with vault.transaction() as connection:
                 connection.execute(
                     "UPDATE metadata SET value=? WHERE name='password_hash'",
@@ -345,11 +369,11 @@ class EncryptedVault:
     def rotate_recovery(self, current_password: str):
         with self.lock:
             owner = self.username
-            if not hmac.compare_digest(
-                self._credentials.unlock(owner, current_password), self._key
-            ):
+            key = self._require_key()
+            existing = self._require_credentials()
+            if not hmac.compare_digest(existing.unlock(owner, current_password), key):
                 raise AuthenticationError("The current password is incorrect.")
-            credentials, recovery = self._credentials.rotate_recovery(self._key)
+            credentials, recovery = existing.rotate_recovery(key)
             with self.transaction():
                 self._credentials = credentials
             return recovery

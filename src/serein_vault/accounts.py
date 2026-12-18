@@ -116,7 +116,7 @@ class AccountEnvelope:
     def parse(cls, raw: bytes):
         try:
             data = json.loads(raw, object_pairs_hook=unique_object)
-        except (ValueError, UnicodeError, RecursionError) as exc:
+        except (ValueError, RecursionError) as exc:
             raise FormatError("The account header is damaged.") from exc
         if not isinstance(data, dict) or data.keys() != cls.__dataclass_fields__.keys():
             raise FormatError("The account header has unsupported fields.")

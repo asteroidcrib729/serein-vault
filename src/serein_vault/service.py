@@ -15,7 +15,7 @@ class VaultService:
     def __init__(self, vault: EncryptedVault):
         self.vault = vault
         self._lock = threading.RLock()
-        self._username = vault.username
+        self._username: str | None = vault.username
 
     @classmethod
     def signup(cls, path: Path, username: str, password: str):
@@ -71,6 +71,8 @@ class VaultService:
             label = self._label(label)
             record = EnvelopeCodec(self.vault.identity()).encrypt_message(text)
             self.vault.add_record(replace(record, label=label))
+            if record.token is None:
+                raise VaultError("Encrypted message token is missing.")
             return record.token
 
     def decrypt_message(self, token: str) -> str:

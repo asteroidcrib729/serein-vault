@@ -8,7 +8,6 @@ Serein Vault is distributed under the [MIT License](../LICENSE), copyright **202
 
 An additional README acknowledgment may read: **“Based on Serein Vault by Faraz Hussain and contributors.”** This wording is optional; the MIT notice-preservation requirement applies independently.
 
-
 ## Automation attribution
 
 CI builds and draft-release jobs do not create code commits. Their Git environment defaults set **Faraz Hussain <farazhussain5000@gmail.com>** as author and **github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>** as committer for any future workflow-generated commit. A workflow adding a Git commit must preserve that distinction. Local developer commits retain their configured author/committer identity. Dependabot dependency proposals are produced by GitHub's separate Dependabot service, not these CI jobs.

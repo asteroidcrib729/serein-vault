@@ -1,6 +1,7 @@
 # Validation and academic readiness
 
-**Version:** 1.2.0 · **Date:** 27 October 2026 · **Platform:** Windows 10 x64, build 19045<br>
+**Version:** 1.2.0 · **Date:** 27 October 2026 · **Platform:** Windows 10 x64, build 19045
+
 **Environment:** CPython 3.14.7, uv 0.12.9, Tk 9.0.4, SQLite 3.50.4, native 200% display scale.
 
 [README](../README.md) · [Completed work](development-plan-01.md) · [Remaining checks](development-plan-02.md) · [Packaging](PACKAGING.md)
@@ -54,7 +55,6 @@ The first sandboxed installer attempt was correctly rolled back after Windows de
 
 The original foundation passed 53 tests; account work expanded that to 74, and version 1.2 expands it to 104. These results support local academic/demo use with the stated limits.
 
-
 ## Root directory rename verification - 26 October 2026
 
 The local root was renamed from `encryption-tool-python` to `serein-vault`. Verification reproduced a stale editable-install path (`ModuleNotFoundError`) and stale executable launchers (`uv trampoline failed to canonicalize script path`). uv regenerated the environment's editable installation and all locked launchers with `sync --locked --group packaging --reinstall --offline`. `uv venv --allow-existing` also regenerated activation scripts while preserving installed packages.
@@ -69,7 +69,6 @@ The shared pytest temporary/cache directories had Windows permission errors, so 
 
 Reports for this relocation are stored locally under `.packaging-build/rename-validation-2b4407b93e86/`; fresh installers and their provenance/checksums are under `packaged-releases/`. Unsigned MSIX, hosted CI, signing, independent-machine, and physical accessibility boundaries stated above still apply.
 
-
 ## Academic delivery and draft releases - 27 October 2026
 
 **Assessment:** repaired, improved, modernized and academically validated for desktop demonstration/review. [Academic readiness](ACADEMIC-READINESS.md) defines the implemented scope and remaining acceptance boundaries.
@@ -78,13 +77,11 @@ Both installer workflows now expose build -> draft jobs. Drafts require exact cl
 
 Local validation passed **117 tests, zero skipped**, including twelve draft safety checks, on 27 October 2026. Ruff, formatting, actionlint, documentation links/casing, lock consistency and installed dependency compatibility passed before committing the pending modernization. Hosted delivery is complete for the corrected implementation commit: Windows/Linux validation and EXE/MSIX build/draft jobs passed, and attached assets were downloaded and verified as recorded below. A draft is an unpublished academic preview, not a signed/public end-user release.
 
-
 ### Initial hosted findings and corrective delivery
 
 The first delivery commit `7aec3df` ran on GitHub Actions. MSIX build/draft [40390000363](https://github.com/asteroidcrib729/serein-vault/actions/runs/40390000363) passed and produced an unpublished draft. Cross-platform validation [40390000218](https://github.com/asteroidcrib729/serein-vault/actions/runs/40390000218) exposed an intermittent Tk PNG icon initialization error on Windows and a Linux scroll-test fixture that did not overflow at the runner's font metrics. EXE build [40390000532](https://github.com/asteroidcrib729/serein-vault/actions/runs/40390000532) exposed a child Windows PowerShell module-path mismatch that hid Get-FileHash.
 
 Corrective changes use the native multi-resolution ICO loader on Windows, force actual overflow in the scroll-event test independently of font/display metrics, select PowerShell 7 where available (otherwise isolate Windows PowerShell's native modules), and compute bootstrap SHA-256 with .NET. Unexpected GUI errors still fail tests. Fresh corrected runs subsequently passed, including the EXE installation/uninstallation and both unpublished drafts; exact evidence follows.
-
 
 ## Verified hosted delivery
 

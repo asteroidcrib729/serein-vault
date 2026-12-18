@@ -56,7 +56,6 @@ Build the checked-out source; no version string is treated as a Git ref. Local p
 
 References: [PyInstaller requirements](https://pyinstaller.org/en/stable/requirements.html), [MakeAppx](https://learn.microsoft.com/en-us/windows/msix/package/create-app-package-with-makeappx-tool), [Windows DPI awareness](https://learn.microsoft.com/en-us/windows/win32/hidpi/setting-the-default-dpi-awareness-for-a-process), [Tk precision scroll events](https://www.tcl-lang.org/man/tcl9.0/TkCmd/bind.html).
 
-
 ## Build -> draft behavior
 
 The EXE and MSIX entry workflows each have a read-only **build** job followed by a **draft** job with contents-write permission. The draft job downloads only the successful build's uniquely named artifact. Pull requests cannot run the draft job. Main/tag pushes enable drafts; manual dispatch has a create_draft checkbox, default true.
@@ -70,6 +69,5 @@ The draft uploader uses the runner's standard-library Python for release infrast
 No current workflow makes code commits. Any future workflow Git commit must use Faraz Hussain as author and github-actions[bot] as committer; those environment defaults are configured in every workflow. Draft release metadata/tag selection does not create a code commit. Public publication, production signing and certificate trust changes remain manual acceptance steps.
 
 [Academic readiness](ACADEMIC-READINESS.md) · [GitHub release API](https://docs.github.com/en/rest/releases/releases#create-a-release)
-
 
 Hosted portability: the bootstrap prefers PowerShell 7 to match the runner. Its Windows PowerShell fallback uses a native module path, and SHA-256 verification uses .NET directly. This avoids inheriting incompatible PowerShell 7 module paths into a PowerShell 5 child. Signature/publisher verification remains mandatory. The Windows GUI uses the native ICO loader; other desktop platforms use a Tk-owned PNG image.

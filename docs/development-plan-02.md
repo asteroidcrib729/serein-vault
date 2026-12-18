@@ -1,6 +1,7 @@
 # Development Plan 02 — Implemented Improvements and Remaining Checks
 
-**Project:** Serein Vault · **Current version:** 1.2.0 · **Updated:** 27 October 2026<br>
+**Project:** Serein Vault · **Current version:** 1.2.0 · **Updated:** 27 October 2026
+
 **Status:** academically validated for local demonstration/review. Bounded usability, maintenance, and installer work is implemented; unpublished draft delivery and hosted verification are complete for the inspected implementation. Unchecked acceptance items remain explicit.
 
 [README](../README.md) · [Completed work](development-plan-01.md) · [Validation](VALIDATION.md) · [Windows packaging](PACKAGING.md)

@@ -40,5 +40,6 @@ For full cryptographic and format specifications, see [docs/SECURITY.md](docs/SE
 ## Automated Security Controls
 
 This repository enforces:
+
 - **GitHub Advanced Security:** Dependabot alerts, Dependabot security updates, Secret Scanning with Push Protection, and Private Vulnerability Reporting.
 - **CI Security Workflows:** CodeQL (`python`, `actions`), static code scanning (Ruff security rules + SARIF), `pip-audit` dependency auditing, PR dependency review, Gitleaks secret scanning, and workflow/release provenance checks.

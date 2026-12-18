@@ -1,6 +1,7 @@
 import sys
 import time
 from pathlib import Path
+from typing import Any, cast
 
 from serein_vault.gui import default_vault_path
 
@@ -108,6 +109,7 @@ def test_gui_password_reset_rotates_key_and_returns_to_login(app, tmp_path):
     app.login_password.insert(0, "replacement GUI password")
     app._unlock()
     pump(app)
+    assert app.service is not None
     assert app.service.decrypt_message(token) == "saved before GUI reset"
 
 
@@ -174,7 +176,7 @@ def test_multiple_tk_instances_own_their_images_and_form_state(app):
             # Windows does not return its native default ICO through the bitmap getter.
             assert sys.platform == "win32"
         for variable in (second.vault_path, second.mode, second.username_text, second.status):
-            assert variable._tk is second.tk
+            assert cast(Any, variable)._tk is second.tk
         second.username_text.set("second.user")
         assert second.login_username.get() == "second.user"
         assert app.username_text.get() == ""

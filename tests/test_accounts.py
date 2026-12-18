@@ -191,6 +191,7 @@ def test_v1_upgrade_preserves_data_and_keeps_original_backup(tmp_path):
         VaultService.login(path, USERNAME, PASSWORD)
     service, recovery = VaultService.upgrade(path, USERNAME, PASSWORD)
     try:
+        assert token is not None
         assert service.decrypt_message(token) == "v1 history is retained"
         assert service.vault.identity().key_id == identity
         assert len(service.history()) == 1

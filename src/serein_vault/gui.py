@@ -5,10 +5,12 @@ import os
 import sys
 import time
 import tkinter as tk
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from queue import Empty, Full, Queue
 from tkinter import filedialog, messagebox, simpledialog, ttk
+from typing import Any, cast
 
 from . import __version__
 from .desktop import FormScrolling, dark_titlebar, enable_windows_dpi
@@ -61,12 +63,12 @@ class VaultApp(tk.Tk):
         self.service: VaultService | None = None
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="serein-vault")
         self._future = None
-        self._success = None
+        self._success: Callable[[Any], Any] | None = None
         self._busy = False
         self._closing = False
         self._activity = time.monotonic()
-        self._clipboard_value = None
-        self._clipboard_expires = 0
+        self._clipboard_value: str | None = None
+        self._clipboard_expires = 0.0
         self._controls = []
         self._texts = []
         self._password_fields = []
@@ -78,8 +80,9 @@ class VaultApp(tk.Tk):
         self.status = tk.StringVar(
             master=self, value="Welcome. Create an account or log in to your vault."
         )
-        self._pending_recovery = None
-        self._operation_control = None
+        self._pending_recovery: str | None = None
+        self._recovery_after: Callable[[], Any] | None = None
+        self._operation_control: OperationControl | None = None
         self._progress_updates = Queue(maxsize=1)
         self._scrolling = FormScrolling(self, self._touch)
         self._style()
@@ -220,17 +223,20 @@ class VaultApp(tk.Tk):
         style.map("Treeview.Heading", background=[("active", "#233449")])
         style.layout(
             "Vertical.TScrollbar",
-            [
-                (
-                    "Vertical.Scrollbar.trough",
-                    {
-                        "sticky": "ns",
-                        "children": [
-                            ("Vertical.Scrollbar.thumb", {"sticky": "nswe", "expand": True})
-                        ],
-                    },
-                )
-            ],
+            cast(
+                Any,
+                [
+                    (
+                        "Vertical.Scrollbar.trough",
+                        {
+                            "sticky": "ns",
+                            "children": [
+                                ("Vertical.Scrollbar.thumb", {"sticky": "nswe", "expand": True})
+                            ],
+                        },
+                    )
+                ],
+            ),
         )
 
     def _feedback(self, value, *, error=False):
@@ -239,11 +245,18 @@ class VaultApp(tk.Tk):
         if label is not None and label.winfo_exists():
             label.configure(style="Error.TLabel" if error else "Subtitle.TLabel")
 
+    def _require_service(self) -> VaultService:
+        if self.service is None:
+            raise VaultError("The vault is locked. Log in before continuing.")
+        return self.service
+
     def _status_panel(self):
         panel = ttk.Frame(self._container)
         expanding = [w for w in self._container.pack_slaves() if w.pack_info().get("expand")]
-        options = {"before": expanding[0]} if expanding else {}
-        panel.pack(side="bottom", fill="x", pady=(18, 0), **options)
+        if expanding:
+            panel.pack(side="bottom", fill="x", pady=(18, 0), before=expanding[0])
+        else:
+            panel.pack(side="bottom", fill="x", pady=(18, 0))
         self._status_label = self._wrapped_label(
             panel, textvariable=self.status, style="Subtitle.TLabel"
         )
@@ -471,15 +484,19 @@ class VaultApp(tk.Tk):
             self.login_confirm.focus_set()
             return
         path = Path(self.vault_path.get()).expanduser()
-        recovery = self.recovery_entry.get() if self.recovery_entry is not None else None
-        self._clear_passwords()
         if mode == "reset":
+            if self.recovery_entry is None:
+                raise VaultError("Enter your saved recovery key.")
+            recovery = self.recovery_entry.get()
+            self._clear_passwords()
             self._run(
                 lambda: VaultService.reset_password(path, username, recovery, password),
                 self._reset_done,
                 "Resetting your password safely…",
             )
-        elif mode in {"signup", "upgrade"}:
+            return
+        self._clear_passwords()
+        if mode in {"signup", "upgrade"}:
             operation = VaultService.signup if mode == "signup" else VaultService.upgrade
             self._run(
                 lambda: operation(path, username, password),
@@ -564,17 +581,19 @@ class VaultApp(tk.Tk):
         self._pending_recovery = None
         self._clear_clipboard()
         after, self._recovery_after = self._recovery_after, None
-        after()
+        if after is not None:
+            after()
         if self.service is not None:
             self._feedback("Logged in. Recovery key saved; keep an encrypted vault backup too.")
 
     def _show_workspace(self):
         self._reset()
+        service = self._require_service()
         top = ttk.Frame(self._container)
         top.pack(fill="x")
         ttk.Label(top, text="Serein Vault", style="Title.TLabel").pack(side="left")
         self._button(top, "Sign out", self._lock_vault).pack(side="right")
-        ttk.Label(top, text=f"Signed in as {self.service.username}", style="Badge.TLabel").pack(
+        ttk.Label(top, text=f"Signed in as {service.username}", style="Badge.TLabel").pack(
             side="right", padx=18
         )
         self._wrapped_label(
@@ -661,7 +680,9 @@ class VaultApp(tk.Tk):
             side="right", padx=8
         )
         self.message_input = self._text(frame, 3, pack=False)
-        self.message_input.master.grid(row=1, column=0, sticky="nsew", pady=(6, 10))
+        cast(ttk.Frame, self.message_input.master).grid(
+            row=1, column=0, sticky="nsew", pady=(6, 10)
+        )
         row = ttk.Frame(frame)
         row.grid(row=2, column=0, sticky="ew", pady=(0, 10))
         self._button(row, "Encrypt message", lambda: self._message(False), accent=True).pack(
@@ -673,7 +694,9 @@ class VaultApp(tk.Tk):
             row=3, column=0, sticky="w"
         )
         self.message_output = self._text(frame, 3, pack=False)
-        self.message_output.master.grid(row=4, column=0, sticky="nsew", pady=(6, 10))
+        cast(ttk.Frame, self.message_output.master).grid(
+            row=4, column=0, sticky="nsew", pady=(6, 10)
+        )
         self.message_output.configure(state="disabled")
         self.copy_output_button = self._button(
             frame, "Copy output (clears after 45 seconds)", self._copy_output
@@ -681,13 +704,14 @@ class VaultApp(tk.Tk):
         self.copy_output_button.grid(row=5, column=0, sticky="w")
 
     def _message(self, decrypt):
+        service = self._require_service()
         value = self.message_input.get("1.0", "end-1c")
         label = self.message_label.get()
         self._run(
             lambda: (
-                self.service.decrypt_message(value.strip())
+                service.decrypt_message(value.strip())
                 if decrypt
-                else self.service.encrypt_message(value, label)
+                else service.encrypt_message(value, label)
             ),
             self._message_result,
             "Decrypting message…" if decrypt else "Encrypting and saving message…",
@@ -814,11 +838,10 @@ class VaultApp(tk.Tk):
         if not self.file_source.get() or not self.file_destination.get():
             self._feedback("Choose both an input file and a new output file.", error=True)
             return
+        service = self._require_service()
         source, destination = Path(self.file_source.get()), Path(self.file_destination.get())
         operation = (
-            self.service.decrypt_file
-            if self.file_mode.get() == "decrypt"
-            else self.service.encrypt_file
+            service.decrypt_file if self.file_mode.get() == "decrypt" else service.encrypt_file
         )
         control = OperationControl(self._report_progress)
         self._operation_control = control
@@ -893,8 +916,9 @@ class VaultApp(tk.Tk):
         self.history_query.trace_add("write", self._filter_history)
 
     def _refresh_history(self):
+        service = self._require_service()
         selection = self.history_tree.selection()
-        records = self.service.history(self.history_query.get())
+        records = service.history(self.history_query.get())
         for record_id in self.history_tree.get_children():
             self.history_tree.delete(record_id)
         for item in records:
@@ -918,15 +942,18 @@ class VaultApp(tk.Tk):
     def _edit_label(self):
         record_id = self._selected_record()
         if record_id:
+            service = self._require_service()
+            values = self.history_tree.item(record_id, "values")
+            initial = values[1] if len(values) > 1 else ""
             label = simpledialog.askstring(
                 "Message label",
                 "New label (80 characters maximum)",
                 parent=self,
-                initialvalue=self.history_tree.item(record_id, "values")[1],
+                initialvalue=initial,
             )
             if label is not None:
                 self._run(
-                    lambda: self.service.label_message(record_id, label),
+                    lambda: service.label_message(record_id, label),
                     lambda _: self._refresh_history(),
                     "Saving label…",
                 )
@@ -943,6 +970,7 @@ class VaultApp(tk.Tk):
     def _history_message(self, decrypt):
         record_id = self._selected_record()
         if record_id:
+            service = self._require_service()
 
             def loaded(value):
                 self._write_text(
@@ -952,7 +980,7 @@ class VaultApp(tk.Tk):
                 self.status.set("Message loaded in the Messages tab.")
 
             self._run(
-                lambda: self.service.history_message(record_id, decrypt=decrypt),
+                lambda: service.history_message(record_id, decrypt=decrypt),
                 loaded,
                 "Loading message…",
             )
@@ -961,10 +989,11 @@ class VaultApp(tk.Tk):
         record_id = self._selected_record()
         if record_id is None:
             return
+        service = self._require_service()
         paths = self._choose_file_paths(True)
         if paths:
             self._run(
-                lambda: self.service.recover_legacy_file(record_id, *paths),
+                lambda: service.recover_legacy_file(record_id, *paths),
                 self._file_result,
                 "Recovering legacy file…",
             )
@@ -1035,7 +1064,7 @@ class VaultApp(tk.Tk):
         )
         self._scroll_canvas = canvas
         scrollbar = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
-        scrollbar._serein_scroll_target = canvas
+        cast(Any, scrollbar)._serein_scroll_target = canvas
         canvas.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
@@ -1053,6 +1082,8 @@ class VaultApp(tk.Tk):
         return frame, canvas
 
     def _check_health(self):
+        service = self._require_service()
+
         def checked(result):
             self.health_text.set(
                 f"Integrity: {result['integrity']} · {result['records']} records · "
@@ -1060,7 +1091,7 @@ class VaultApp(tk.Tk):
             )
             self._feedback("Vault health check passed. No data was changed.")
 
-        self._run(self.service.health, checked, "Checking vault health…")
+        self._run(service.health, checked, "Checking vault health…")
 
     def _report_progress(self, completed, total):
         # Workers publish numbers only. Keep a single latest update, not a growing queue.
@@ -1076,13 +1107,14 @@ class VaultApp(tk.Tk):
             self._feedback("Cancellation requested; waiting for safe cleanup…")
 
     def _change_password(self):
+        service = self._require_service()
         current, new, confirm = (entry.get() for entry in self.change_entries)
         if new != confirm:
             self._feedback("Enter the same new password twice.", error=True)
             return
         self._clear_passwords()
         self._run(
-            lambda: self.service.change_password(current, new),
+            lambda: service.change_password(current, new),
             lambda _: self.status.set(
                 "Password changed. Existing files and messages remain recoverable. "
                 "Create a fresh backup; older backups retain their previous password."
@@ -1091,15 +1123,17 @@ class VaultApp(tk.Tk):
         )
 
     def _replace_recovery(self):
+        service = self._require_service()
         current = self.change_entries[0].get()
         self._clear_passwords()
         self._run(
-            lambda: self.service.rotate_recovery(current),
+            lambda: service.rotate_recovery(current),
             lambda key: self._show_recovery(key, self._show_workspace),
             "Replacing your recovery key…",
         )
 
     def _backup(self):
+        service = self._require_service()
         path = filedialog.asksaveasfilename(
             parent=self,
             title="Save encrypted vault backup",
@@ -1109,12 +1143,13 @@ class VaultApp(tk.Tk):
         )
         if path:
             self._run(
-                lambda: self.service.backup(Path(path)),
+                lambda: service.backup(Path(path)),
                 lambda result: self.status.set(f"Encrypted backup saved: {result}"),
                 "Saving encrypted backup…",
             )
 
     def _import(self, kind):
+        service = self._require_service()
         path = filedialog.askopenfilename(parent=self, title=f"Import legacy {kind} file")
         if path:
 
@@ -1123,7 +1158,7 @@ class VaultApp(tk.Tk):
                 self.status.set(result)
 
             self._run(
-                lambda: self.service.import_legacy(Path(path), kind),
+                lambda: service.import_legacy(Path(path), kind),
                 imported,
                 "Validating legacy records…",
             )
@@ -1185,7 +1220,8 @@ class VaultApp(tk.Tk):
             self._set_busy(False)
             try:
                 result = future.result()
-                success(result)
+                if success is not None:
+                    success(result)
             except (VaultError, OSError) as exc:
                 self._feedback(str(exc), error=True)
                 if self.service is None and self._pending_recovery is None:

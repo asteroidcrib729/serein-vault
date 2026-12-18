@@ -30,5 +30,4 @@ Verified versions are `cryptography 51.0.1`, `pytest 9.2.0`, `ruff 0.17.8`, `pip
 
 Audit sources: [cryptography PyPI metadata](https://pypi.org/pypi/cryptography/json), [pyperclip PyPI metadata](https://pypi.org/pypi/pyperclip/json), [PyCA password KDF guidance](https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/), [Python SQLite documentation](https://docs.python.org/3.14/library/sqlite3.html), [uv projects](https://docs.astral.sh/uv/guides/projects/).
 
-
 Hosted delivery audit, **27 October 2026**: Windows and Linux validation both reported no known vulnerabilities; installer builds also ran their locked packaging-group audits successfully. See [verified hosted delivery](VALIDATION.md#verified-hosted-delivery). These are dated advisory results, not an independent application security audit.

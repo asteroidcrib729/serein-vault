@@ -1,6 +1,7 @@
 # Academic readiness
 
-**Assessment: academically validated desktop application.**<br>
+**Assessment: academically validated desktop application.**
+
 **Project:** Serein Vault 1.2.0 | **Reviewed:** 27 October 2026
 
 [README](../README.md) | [Validation evidence](VALIDATION.md) | [Completed work](development-plan-01.md) | [Remaining checks](development-plan-02.md)

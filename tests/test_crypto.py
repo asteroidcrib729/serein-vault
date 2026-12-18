@@ -111,7 +111,7 @@ def test_actual_message_input_is_used(service):
     raw = bytearray(decode64(first[len(MESSAGE_PREFIX) :]))
     raw[-1] ^= 1
     with pytest.raises(AuthenticationError):
-        service.decrypt_message(MESSAGE_PREFIX + encode64(raw))
+        service.decrypt_message(MESSAGE_PREFIX + encode64(bytes(raw)))
 
 
 @pytest.mark.parametrize(

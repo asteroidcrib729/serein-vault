@@ -1,7 +1,9 @@
 # Development Plan 01 — Completed Work
 
-**Project:** Serein Vault · **Current version:** 1.2.0 · **Recorded:** 26 October 2026<br>
-**Purpose:** document the work completed from the original academic repository through the current local-account desktop application.<br>
+**Project:** Serein Vault · **Current version:** 1.2.0 · **Recorded:** 26 October 2026
+
+**Purpose:** document the work completed from the original academic repository through the current local-account desktop application.
+
 **Status:** repaired and modernized for academic demonstration/review; local validation complete. Git delivery and hosted build/draft verification are tracked in [validation](VALIDATION.md).
 
 [README](../README.md) · [Future plan](development-plan-02.md) · [Validation](VALIDATION.md) · [Security design](SECURITY.md)
@@ -149,7 +151,6 @@ The original foundation had 53 tests; accounts expanded it to 74, and desktop, u
 
 See [Plan 02](development-plan-02.md) for the feature-by-feature acceptance record and remaining hardware, hosted-run, signing, and release boundaries.
 
-
 ## Section 11 - Root Rename Verification and Repair
 
 - [x] Verify the local root at `serein-vault` and reproduce broken editable imports and Windows launchers.
@@ -162,7 +163,6 @@ See [Plan 02](development-plan-02.md) for the feature-by-feature acceptance reco
 - [x] Preserve `uv.lock`, personal data, existing historical installers/reports, and original archived artifacts.
 
 See the root-rename section of [validation](VALIDATION.md) for the exact repair and evidence limits. No GitHub rename, commit, push or public release was performed.
-
 
 ## Section 12 - Academic Readiness and Draft Delivery, 27 October 2026
 

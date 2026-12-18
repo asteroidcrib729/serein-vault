@@ -64,7 +64,7 @@ def copy_licenses(payload):
             if "licenses" in relative.parts or relative.name.lower().startswith(
                 ("license", "copying")
             ):
-                source = Path(dist.locate_file(relative))
+                source = Path(str(dist.locate_file(relative)))
                 if source.is_file():
                     shutil.copy2(source, target / source.name)
     # Tk 9 on Windows embeds scripts and notices in zipfs, rather than a tcl directory.

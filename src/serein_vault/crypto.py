@@ -63,7 +63,7 @@ def decode64(text: str) -> bytes:
         raise FormatError("An encoded field has an invalid type.")
     try:
         return base64.b64decode(text.encode("ascii"), altchars=b"-_", validate=True)
-    except (ValueError, UnicodeError) as exc:
+    except ValueError as exc:
         raise FormatError("An encoded field is damaged.") from exc
 
 
@@ -178,7 +178,7 @@ class EnvelopeCodec:
             raise FormatError("The encrypted header is incomplete.")
         try:
             metadata = json.loads(raw, object_pairs_hook=unique_object)
-        except (ValueError, UnicodeError, RecursionError) as exc:
+        except (ValueError, RecursionError) as exc:
             raise FormatError("The encrypted header is damaged.") from exc
         expected = {"version", "id", "kind", "key_id", "nonce", "wrapped_key"}
         if not isinstance(metadata, dict) or metadata.keys() != expected:

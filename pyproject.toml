@@ -24,7 +24,7 @@ build-backend = "hatchling.build"
 packages = ["src/serein_vault"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/docs", "/README.md", "/SECURITY.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/LICENSE", "/pyproject.toml", "/uv.lock", "/.python-version", "/.gitattributes", "/.editorconfig", "/.gitignore", "/main.py"]
+include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/docs", "/README.md", "/SECURITY.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/CHANGELOG.md", "/LICENSE", "/pyproject.toml", "/uv.lock", "/.python-version", "/.gitattributes", "/.editorconfig", "/.gitignore", "/.markdownlint.json", "/.markdownlint-cli2.jsonc", "/main.py"]
 exclude = ["/.venv", "/.uv-cache", "/dist"]
 
 [tool.pytest.ini_options]
@@ -39,3 +39,8 @@ cache-dir = ".venv/.ruff_cache"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pyrefly]
+project-includes = ["src", "packaging", "tests", "main.py"]
+project-excludes = [".venv", "**/__pycache__"]
+search-path = ["src", "packaging", "."]
