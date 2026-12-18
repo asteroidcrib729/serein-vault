@@ -22,11 +22,11 @@ The current installed environment has **47 third-party distributions**; the inst
 | `os`, `base64` | Retain standard library | Filesystem primitives and transport encoding |
 | No database | Add standard-library `sqlite3` | In-memory database serialized and encrypted as a complete image at rest |
 
-The only direct runtime dependency is **cryptography 50.0.2** (with its resolved transitive dependencies). PyPI declares Python 3.14 support, and the locked Windows environment is validated on Python 3.14.7. The project allows compatible 50.x updates while `uv.lock` records exact versions and artifact hashes. Future upgrades require `uv lock --upgrade` and a fresh full validation run.
+The only direct runtime dependency is **cryptography 51.0.1** (with its resolved transitive dependencies). PyPI declares Python 3.14 support, and the locked Windows environment is validated on Python 3.14.7. The project allows compatible 51.x updates while `uv.lock` records exact versions and artifact hashes. Future upgrades require `uv lock --upgrade` and a fresh full validation run.
 
 I chose complete-image encryption around standard-library SQLite rather than introducing a native SQLCipher binding and separate SQLite build. This supports the requested Python version and Windows workflow without storing a plaintext SQLite file. It has an explicit 64 MiB vault-size limit and rewrites the encrypted image on mutation. Large user files are streamed separately and are not embedded in the database.
 
-Verified versions are `cryptography 50.0.2`, `pytest 9.1.1`, `ruff 0.17.2`, `pip-audit 2.10.1`, and `hatchling 1.32.4`. The exact build backend is also included in the development group so advisory checks cover it. uv manages the interpreter, environment, lockfile, runs, and build. Tk/Tcl and SQLite versions come from the Python distribution, not PyPI; the local Python 3.14.7 installation provides Tk 9.0 and SQLite 3.50.4.
+Verified versions are `cryptography 51.0.1`, `pytest 9.2.0`, `ruff 0.17.8`, `pip-audit 2.10.1`, and `hatchling 1.33.0`. The exact build backend is also included in the development group so advisory checks cover it. uv manages the interpreter, environment, lockfile, runs, and build. Tk/Tcl and SQLite versions come from the Python distribution, not PyPI; the local Python 3.14.7 installation provides Tk 9.0 and SQLite 3.50.4.
 
 Audit sources: [cryptography PyPI metadata](https://pypi.org/pypi/cryptography/json), [pyperclip PyPI metadata](https://pypi.org/pypi/pyperclip/json), [PyCA password KDF guidance](https://cryptography.io/en/latest/hazmat/primitives/key-derivation-functions/), [Python SQLite documentation](https://docs.python.org/3.14/library/sqlite3.html), [uv projects](https://docs.astral.sh/uv/guides/projects/).
 

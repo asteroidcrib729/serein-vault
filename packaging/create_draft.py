@@ -77,8 +77,10 @@ class DraftPublisher:
         self.base = f"https://api.github.com/repos/{repository}"
 
     def request(self, method, url, data=None, *, binary=False):
+        if not url.startswith("https://"):
+            raise ValueError("Only HTTPS GitHub API URLs are permitted.")
         payload = data if binary else (json.dumps(data).encode() if data is not None else None)
-        request = Request(
+        request = Request(  # noqa: S310
             url,
             data=payload,
             method=method,
@@ -90,7 +92,7 @@ class DraftPublisher:
             },
         )
         try:
-            with urlopen(request, timeout=120) as response:
+            with urlopen(request, timeout=120) as response:  # noqa: S310
                 return json.load(response)
         except HTTPError as exc:
             raise RuntimeError(f"GitHub {method} failed with HTTP {exc.code}.") from None

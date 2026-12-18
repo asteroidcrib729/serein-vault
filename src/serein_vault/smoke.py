@@ -10,30 +10,43 @@ from .gui import COLORS, VaultApp
 from .service import VaultService
 
 
+def _require(condition: bool, message: str):
+    if not condition:
+        raise AssertionError(message)
+
+
 def run_smoke(report: Path):
     with tempfile.TemporaryDirectory(prefix="serein-smoke-") as directory:
         root = Path(directory)
-        password = "Synthetic installer test only"
+        password = "Synthetic installer test only"  # noqa: S105
         service, _ = VaultService.signup(root / "test.svdb", "installer.test", password)
         app = None
         try:
             token = service.encrypt_message("Installer roundtrip ✓", "Smoke label")
-            assert service.decrypt_message(token) == "Installer roundtrip ✓"
+            _require(
+                service.decrypt_message(token) == "Installer roundtrip ✓",
+                "Message roundtrip mismatch.",
+            )
             source = root / "original.txt"
             source.write_bytes(b"synthetic file\n" * 100)
             service.encrypt_file(source, root / "encrypted.svault")
             service.decrypt_file(root / "encrypted.svault", root / "recovered.txt")
-            assert source.read_bytes() == (root / "recovered.txt").read_bytes()
-            assert service.health()["integrity"] == "ok"
+            _require(
+                source.read_bytes() == (root / "recovered.txt").read_bytes(),
+                "File roundtrip mismatch.",
+            )
+            _require(service.health()["integrity"] == "ok", "Vault health check failed.")
             service.backup(root / "backup.svdb")
             app = VaultApp()
             app.service = service
             app.vault_path.set(str(service.vault.path))
             app._show_workspace()
             app.update()
-            assert app.copy_output_button.winfo_ismapped()
-            assert app._scrolling.precise or not str(app.tk.call("info", "patchlevel")).startswith(
-                "9"
+            _require(app.copy_output_button.winfo_ismapped(), "Copy button is not mapped.")
+            _require(
+                app._scrolling.precise
+                or not str(app.tk.call("info", "patchlevel")).startswith("9"),
+                "Tk 9 precision scrolling is not active.",
             )
             result = {
                 "ok": True,
@@ -56,7 +69,10 @@ def run_smoke(report: Path):
                 service.close()
         restored = VaultService.login(root / "backup.svdb", "installer.test", password)
         try:
-            assert restored.decrypt_message(token) == "Installer roundtrip ✓"
+            _require(
+                restored.decrypt_message(token) == "Installer roundtrip ✓",
+                "Backup restore message mismatch.",
+            )
             result["backup_restore"] = True
         finally:
             restored.close()

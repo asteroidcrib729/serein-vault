@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(*args, **kwargs):
-    subprocess.run([str(arg) for arg in args], check=True, cwd=ROOT, **kwargs)
+    subprocess.run([str(arg) for arg in args], check=True, cwd=ROOT, **kwargs)  # noqa: S603
 
 
 def sha256(path):
@@ -145,13 +145,17 @@ def provenance():
         "uv.lock",
         ".python-version",
         "README.md",
+        "SECURITY.md",
         "AUTHORS.md",
         "LICENSE",
         "main.py",
     ):
         files[name] = sha256(ROOT / name)
-    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True))
+    git = shutil.which("git")
+    if git is None:
+        raise RuntimeError("Git executable is required for provenance.")
+    head = subprocess.check_output([git, "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()  # noqa: S603
+    dirty = bool(subprocess.check_output([git, "status", "--porcelain"], cwd=ROOT, text=True))  # noqa: S603
     return {"git_head": head, "dirty_worktree": dirty, "source_sha256": files}
 
 

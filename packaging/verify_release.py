@@ -10,7 +10,8 @@ from xml.etree import ElementTree as ET
 
 def verify_msix(path):
     with zipfile.ZipFile(path) as package:
-        blockmap = ET.fromstring(package.read("AppxBlockMap.xml"))
+        # Local MakeAppx package archive; defusedxml is not in the packaging runtime group.
+        blockmap = ET.fromstring(package.read("AppxBlockMap.xml"))  # noqa: S314
         if blockmap.attrib["HashMethod"] != "http://www.w3.org/2001/04/xmlenc#sha256":
             raise ValueError("Unsupported MSIX block hash algorithm")
         ns = {"b": "http://schemas.microsoft.com/appx/2010/blockmap"}

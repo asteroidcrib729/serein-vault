@@ -7,7 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Faraz Hussain"}]
 requires-python = ">=3.14.7,<3.15"
-dependencies = ["cryptography>=50.0.2,<51"]
+dependencies = ["cryptography>=51.0.1,<52"]
 
 [project.gui-scripts]
 serein-vault = "serein_vault.gui:main"
@@ -24,8 +24,8 @@ build-backend = "hatchling.build"
 packages = ["src/serein_vault"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/development-plans", "/README.md", "/LICENSE", "/AUTHORS.md", "/pyproject.toml", "/uv.lock", "/.python-version", "/main.py"]
-exclude = ["/legacy", "/.venv", "/.uv-cache", "/dist"]
+include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/development-plans", "/README.md", "/SECURITY.md", "/LICENSE", "/AUTHORS.md", "/pyproject.toml", "/uv.lock", "/.python-version", "/main.py"]
+exclude = ["/.venv", "/.uv-cache", "/dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -34,7 +34,6 @@ addopts = "-ra"
 [tool.ruff]
 target-version = "py314"
 line-length = 100
-exclude = ["legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

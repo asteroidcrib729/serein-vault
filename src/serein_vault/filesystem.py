@@ -27,7 +27,8 @@ class AtomicOutput:
         return self
 
     def publish(self):
-        assert self.stream is not None and self.temporary is not None
+        if self.stream is None or self.temporary is None:
+            raise RuntimeError("AtomicOutput must be entered before publishing.")
         self.stream.flush()
         os.fsync(self.stream.fileno())
         self.stream.close()
