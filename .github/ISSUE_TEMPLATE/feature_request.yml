@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose an improvement aligned with Serein Vault's offline-first local design
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What workflow or limitation does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the desired behavior while preserving local-only storage and zero external service dependencies.
+    validations:
+      required: true

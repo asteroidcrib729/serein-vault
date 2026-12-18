@@ -50,7 +50,7 @@ jobs:
           import subprocess
           from pathlib import Path
 
-          for required in ("SECURITY.md", "LICENSE", "docs/AUTHORS.md"):
+          for required in ("SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LICENSE", "docs/AUTHORS.md", ".gitattributes", ".editorconfig"):
               path = Path(required)
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"Missing required governance file: {required}")

@@ -20,3 +20,8 @@ Message_Keys.json
 htmlcov/
 packaged-releases/
 .packaging-build/
+*.sarif
+sbom.cdx.json
+.DS_Store
+Thumbs.db
+
