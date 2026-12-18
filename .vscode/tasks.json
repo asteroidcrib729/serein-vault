@@ -4,19 +4,19 @@
         {
             "label": "Serein: sync environment",
             "type": "process", "command": "uv",
-            "args": ["--cache-dir", ".uv-cache", "sync", "--locked", "--group", "packaging"],
+            "args": ["--cache-dir", ".venv/.uv-cache", "sync", "--locked", "--group", "packaging"],
             "problemMatcher": []
         },
         {
             "label": "Serein: tests",
             "type": "process", "command": "uv",
-            "args": ["--cache-dir", ".uv-cache", "run", "--locked", "--group", "packaging", "pytest"],
+            "args": ["--cache-dir", ".venv/.uv-cache", "run", "--locked", "--group", "packaging", "pytest"],
             "group": "test", "problemMatcher": []
         },
         {
             "label": "Serein: build Windows installers",
             "type": "process", "command": "uv",
-            "args": ["--cache-dir", ".uv-cache", "run", "--locked", "--group", "packaging", "python", "packaging/build_windows.py"],
+            "args": ["--cache-dir", ".venv/.uv-cache", "run", "--locked", "--group", "packaging", "python", "packaging/build_windows.py"],
             "group": "build", "problemMatcher": []
         }
     ]

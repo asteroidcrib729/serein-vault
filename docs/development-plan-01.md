@@ -121,7 +121,7 @@ Evidence: [migration guide](MIGRATION.md), [legacy importer](../src/serein_vault
 - [x] Refresh security, migration, dependency, and validation documentation.
 - [x] Create this completed-work record and a separate future-work plan.
 
-Evidence: [LICENSE](../LICENSE), [AUTHORS](../AUTHORS.md), [README](../README.md), [Plan 02](development-plan-02.md).
+Evidence: [LICENSE](../LICENSE), [AUTHORS](AUTHORS.md), [README](../README.md), [Plan 02](development-plan-02.md).
 
 ## Section 09 — Verification and Delivery Boundaries
 

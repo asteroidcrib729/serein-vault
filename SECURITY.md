@@ -32,7 +32,7 @@ Instead, report vulnerabilities privately through one of the following channels:
 
 ## Threat Model & Scope Boundaries
 
-For full cryptographic and format specifications, see [development-plans/SECURITY.md](development-plans/SECURITY.md).
+For full cryptographic and format specifications, see [docs/SECURITY.md](docs/SECURITY.md).
 
 - **In Scope:** Credential derivation/wrapping (`Argon2id` + `AES-256-GCM`), whole-image encrypted SQLite storage (`SVDB\x00\x02\r\n`), message/file hybrid envelopes (`SEREIN1:`, `SVFILE\x01\n`, `RSA-3072 OAEP`), atomic publication, rollback, path/input validation, session authorization, and build/release integrity.
 - **Out of Scope / Known Environment Limits:** Compromised host OS or privileged administrators, malware with process-memory access, OS swap/hibernation files, screen capture, third-party clipboard history managers, and unsigned preview installer prompts (signing requires a trusted certificate outside the repository).

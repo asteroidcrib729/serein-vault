@@ -6,13 +6,13 @@
 [![Windows EXE](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-exe.yml/badge.svg)](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-exe.yml)
 [![Windows MSIX](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-msix.yml/badge.svg)](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-msix.yml)
 [![CodeQL](https://github.com/asteroidcrib729/serein-vault/actions/workflows/codeql.yml/badge.svg)](https://github.com/asteroidcrib729/serein-vault/actions/workflows/codeql.yml)
-[![Tests](https://img.shields.io/badge/tests-117%20passed-2ea44f)](development-plans/VALIDATION.md)
+[![Tests](https://img.shields.io/badge/tests-117%20passed-2ea44f)](docs/VALIDATION.md)
 [![Python](https://img.shields.io/badge/python-3.14.7-3776ab)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Serein Vault protects personal messages and large files inside an encrypted, single-owner local SQLite vault (`*.svdb`) with zero network services, zero plaintext database files on disk, and only one direct runtime dependency: PyCA `cryptography`.
 
-![Serein Vault workspace](development-plans/assets/serein-vault.png)
+![Serein Vault workspace](docs/assets/serein-vault.png)
 
 ## Quick Start
 
@@ -24,7 +24,7 @@ uv sync --locked
 uv run --locked python -m serein_vault
 ```
 
-Alternate entry points: `uv run --locked python main.py` or `uv run --locked serein-vault`. See [development setup](development-plans/DEVELOPMENT.md) for VS Code integration and repository-relocation instructions.
+Alternate entry points: `uv run --locked python main.py` or `uv run --locked serein-vault`. See [development setup](docs/DEVELOPMENT.md) for VS Code integration and repository-relocation instructions.
 
 ## Features
 
@@ -62,20 +62,20 @@ flowchart LR
 | **Item Wrapping** | Fresh 32-byte AES-256-GCM key per message/file wrapped under RSA-3072 OAEP (`SHA-256` / `MGF1-SHA-256`) |
 | **Persistence** | Temp-file `fsync`, atomic `os.replace` / non-clobbering `os.link`, rollback on error, sidecar lock, SHA-256 external-change guard |
 
-Plaintext SQLite, WAL, and journal files are never intentionally written to disk. For full format specifications, threat boundaries, and vulnerability reporting, see [SECURITY.md](SECURITY.md) and [security design](development-plans/SECURITY.md).
+Plaintext SQLite, WAL, and journal files are never intentionally written to disk. For full format specifications, threat boundaries, and vulnerability reporting, see [SECURITY.md](SECURITY.md) and [security design](docs/SECURITY.md).
 
 ## Account Lifecycle & Daily Use
 
-![Serein Vault signup](development-plans/assets/serein-signup.png)
+![Serein Vault signup](docs/assets/serein-signup.png)
 
 - **Signup & Login:** Usernames are 3–32 ASCII letters, numbers, `.`, `-`, or `_` (normalized to lowercase); passwords are 12–1024 exact UTF-8 characters. One owner per `.svdb` file.
 - **Default Vault Path:** `%LOCALAPPDATA%\SereinVault\vault.svdb` (Windows), `~/Library/Application Support/SereinVault/vault.svdb` (macOS), or `$XDG_DATA_HOME/SereinVault/vault.svdb` (Linux).
 - **Recovery Keys:** Signup generates a 256-bit `SRK-` recovery key shown once for offline storage. Resetting a forgotten password requires username + recovery key and rotates the recovery key while preserving RSA identity, item keys, and history.
 - **Messages:** Encrypt text into `SEREIN1:` tokens with optional 80-character encrypted labels and instant case-insensitive history search.
 - **Files:** Stream inputs to separate `.svault` / `.recovered` outputs without modifying originals or overwriting existing files. Decrypted files publish only after full GCM authentication.
-- **Backups & Health:** Create verified encrypted `.svdb` backups and run read-only `PRAGMA quick_check` + RSA identity validation from **Account & backups**. Older `.svdb` v1 vaults and user-supplied EncryptZone JSON key files can be imported explicitly ([migration guide](development-plans/MIGRATION.md)).
+- **Backups & Health:** Create verified encrypted `.svdb` backups and run read-only `PRAGMA quick_check` + RSA identity validation from **Account & backups**. Older `.svdb` v1 vaults and user-supplied EncryptZone JSON key files can be imported explicitly ([migration guide](docs/MIGRATION.md)).
 
-![Serein Vault files](development-plans/assets/serein-files.png)
+![Serein Vault files](docs/assets/serein-files.png)
 
 ### Keyboard Shortcuts & Accessibility
 
@@ -95,11 +95,11 @@ Palette contrast targets 4.5:1 for text and 3:1 for focus/field boundaries; app-
 Build reproducible **x64 Windows EXE** (Inno Setup) and **MSIX preview** packages locally with Windows SDK `MakeAppx`:
 
 ```powershell
-uv --cache-dir .uv-cache sync --locked --group packaging
-uv --cache-dir .uv-cache run --locked --group packaging python packaging/build_windows.py
+uv --cache-dir .venv/.uv-cache sync --locked --group packaging
+uv --cache-dir .venv/.uv-cache run --locked --group packaging python packaging/build_windows.py
 ```
 
-Outputs, `SHA256SUMS.txt`, `provenance.json`, `Analysis-00.toc`, and `--smoke-test` evidence are written to `packaged-releases/`. Both packages are currently unsigned; see [PACKAGING.md](development-plans/PACKAGING.md) for signing boundaries and installer verification.
+Outputs, `SHA256SUMS.txt`, `provenance.json`, `Analysis-00.toc`, and `--smoke-test` evidence are written to `.venv/packaged-releases/`. Both packages are currently unsigned; see [PACKAGING.md](docs/PACKAGING.md) for signing boundaries and installer verification.
 
 [Validation CI](https://github.com/asteroidcrib729/serein-vault/actions/workflows/ci.yml) · [EXE build/draft](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-exe.yml) · [MSIX build/draft](https://github.com/asteroidcrib729/serein-vault/actions/workflows/windows-msix.yml)
 
@@ -119,7 +119,7 @@ src/serein_vault/
   smoke.py        Synthetic runtime and installer verification probe
 tests/            117 regression, cryptography, GUI, layout, and draft checks
 packaging/        PyInstaller, Inno Setup, MSIX, checksum, and draft tooling
-development-plans/ Architecture, security, migration, packaging, and validation docs
+docs/             Architecture, security, migration, packaging, and validation docs
 ```
 
 ## Validation & Security CI
@@ -132,10 +132,10 @@ uv run --locked pip-audit
 uv build --no-sources
 ```
 
-Automated workflows verify Windows/Linux test runs (117 tests, 0 skips), Ruff lint/format, `pip-audit`, CodeQL & static code scanning, dependency security review, secret scanning, and Windows EXE/MSIX packaging. Detailed evidence and remaining acceptance checks are tracked in [VALIDATION.md](development-plans/VALIDATION.md) and [development-plan-02.md](development-plans/development-plan-02.md).
+Automated workflows verify Windows/Linux test runs (117 tests, 0 skips), Ruff lint/format, `pip-audit`, CodeQL & static code scanning, dependency security review, secret scanning, and Windows EXE/MSIX packaging. Detailed evidence and remaining acceptance checks are tracked in [VALIDATION.md](docs/VALIDATION.md) and [development-plan-02.md](docs/development-plan-02.md).
 
 ## License & Attribution
 
 Released under the [MIT License](LICENSE), copyright **2024–2026 Faraz Hussain and contributors**.
 
-*Historical provenance: Serein Vault evolved from the June 2024 EncryptZone coursework prototype by Tameem Zahid, Faraz Hussain, and Muhammad Abbas; see [AUTHORS.md](AUTHORS.md) for full acknowledgments.*
+*Historical provenance: Serein Vault evolved from the June 2024 EncryptZone coursework prototype by Tameem Zahid, Faraz Hussain, and Muhammad Abbas; see [AUTHORS.md](docs/AUTHORS.md) for full acknowledgments.*

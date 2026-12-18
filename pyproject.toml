@@ -24,16 +24,18 @@ build-backend = "hatchling.build"
 packages = ["src/serein_vault"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/development-plans", "/README.md", "/SECURITY.md", "/LICENSE", "/AUTHORS.md", "/pyproject.toml", "/uv.lock", "/.python-version", "/main.py"]
+include = ["/src", "/tests", "/packaging", "/.github", "/.vscode", "/docs", "/README.md", "/SECURITY.md", "/LICENSE", "/pyproject.toml", "/uv.lock", "/.python-version", "/main.py"]
 exclude = ["/.venv", "/.uv-cache", "/dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+cache_dir = ".venv/.pytest_cache"
 
 [tool.ruff]
 target-version = "py314"
 line-length = 100
+cache-dir = ".venv/.ruff_cache"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

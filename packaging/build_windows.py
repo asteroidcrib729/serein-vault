@@ -53,8 +53,8 @@ def smoke(executable, report):
 def copy_licenses(payload):
     notices = payload / "licenses"
     notices.mkdir()
-    for name in ("LICENSE", "AUTHORS.md"):
-        shutil.copy2(ROOT / name, payload / name)
+    shutil.copy2(ROOT / "LICENSE", payload / "LICENSE")
+    shutil.copy2(ROOT / "docs" / "AUTHORS.md", payload / "AUTHORS.md")
     shutil.copy2(Path(sys.base_prefix) / "LICENSE.txt", notices / "Python-LICENSE.txt")
     for name in ("cryptography", "cffi", "pycparser", "pyinstaller"):
         dist = importlib.metadata.distribution(name)
@@ -136,7 +136,7 @@ def msix(payload, assets, destination, version):
 
 def provenance():
     files = {}
-    for directory in ("src", "packaging", ".github", ".vscode", "development-plans", "tests"):
+    for directory in ("src", "packaging", ".github", ".vscode", "docs", "tests"):
         for path in sorted((ROOT / directory).rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
                 files[path.relative_to(ROOT).as_posix()] = sha256(path)
@@ -146,7 +146,6 @@ def provenance():
         ".python-version",
         "README.md",
         "SECURITY.md",
-        "AUTHORS.md",
         "LICENSE",
         "main.py",
     ):
@@ -174,8 +173,8 @@ def main():
         "version"
     ]
     build_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:8]
-    work = ROOT / ".packaging-build" / build_id
-    output = ROOT / "packaged-releases" / f"{version}-{args.format}-{build_id}"
+    work = ROOT / ".venv" / ".packaging-build" / build_id
+    output = ROOT / ".venv" / "packaged-releases" / f"{version}-{args.format}-{build_id}"
     work.mkdir(parents=True)
     output.mkdir(parents=True)
     assets = ROOT / "src" / "serein_vault" / "assets"
@@ -238,7 +237,7 @@ def main():
     if args.format in {"all", "exe"}:
         compiler = args.inno
         if compiler is None:
-            tools_dir = ROOT / "packaged-releases" / ".tools"
+            tools_dir = ROOT / ".venv" / "packaged-releases" / ".tools"
             # Match the hosted runner's PowerShell 7 module environment. A Windows
             # PowerShell 5 child can inherit incompatible PSModulePath entries.
             shell = shutil.which("pwsh.exe") or shutil.which("powershell.exe")
@@ -283,7 +282,7 @@ def main():
             package.extractall(extracted)
         smoke(extracted / "SereinVault.exe", output / "msix-payload-smoke.json")
     shutil.copy2(ROOT / "LICENSE", output / "LICENSE")
-    shutil.copy2(ROOT / "AUTHORS.md", output / "AUTHORS.md")
+    shutil.copy2(ROOT / "docs" / "AUTHORS.md", output / "AUTHORS.md")
     evidence = provenance() | {
         "build_utc": build_id,
         "version": version,

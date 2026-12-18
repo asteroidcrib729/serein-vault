@@ -10,13 +10,13 @@ Install uv and the Windows 10/11 SDK with MakeAppx. Then run:
 
 ```powershell
 uv python install 3.14.7
-uv --cache-dir .uv-cache sync --locked --group packaging
-uv --cache-dir .uv-cache run --locked --group packaging python packaging/build_windows.py
+uv --cache-dir .venv/.uv-cache sync --locked --group packaging
+uv --cache-dir .venv/.uv-cache run --locked --group packaging python packaging/build_windows.py
 ```
 
 Use `--format exe` or `--format msix` to build one format. The EXE build bootstraps a project-local **Inno Setup 7.1.0** compiler from the official release after checking its pinned SHA-256 and Authenticode publisher. An existing trusted compiler can be supplied with `--inno C:\path\ISCC.exe`. Inno Setup's own licensing applies to the build tool; see its [upstream license](https://jrsoftware.org/files/is/license.txt) and [commercial-use guidance](https://jrsoftware.org/isinfo.php).
 
-Each build creates a new timestamped subdirectory in **`packaged-releases/`**. It contains the EXE setup and/or unsigned MSIX, frozen smoke evidence, MSIX payload smoke evidence when applicable, `SHA256SUMS.txt`, `provenance.json`, the binary analysis record, MIT license, and author acknowledgment. Intermediate freezing/staging directories stay in `.packaging-build/`. Both roots are ignored in Git. A failed build can leave an incomplete directory; use a build only when its provenance/checksums and all requested checks exist and pass.
+Each build creates a new timestamped subdirectory in **`.venv/packaged-releases/`**. It contains the EXE setup and/or unsigned MSIX, frozen smoke evidence, MSIX payload smoke evidence when applicable, `SHA256SUMS.txt`, `provenance.json`, the binary analysis record, MIT license, and author acknowledgment. Intermediate freezing/staging directories stay in `.venv/.packaging-build/`. Both roots are ignored inside `.venv/`. A failed build can leave an incomplete directory; use a build only when its provenance/checksums and all requested checks exist and pass.
 
 PyInstaller freezes one maintained source entry point and the locked runtime dependencies. The application has no runtime dependency on Pillow, PyInstaller, pytest, or uv. Pillow only generates multi-resolution branding assets. The build removes unrelated application directories from its freezing PATH and checks binary origins against the project environment, base interpreter, and Windows directory.
 
@@ -29,11 +29,11 @@ The setup installs per user under `%LOCALAPPDATA%\Programs\SereinVault`, creates
 To exercise a newly generated setup with synthetic data:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging/test_installer.ps1 -Installer "packaged-releases\<build>\SereinVault-1.2.0-windows-x64-setup.exe" -EvidenceDirectory "packaged-releases\<build>"
-uv run --locked --group packaging python packaging/verify_release.py "packaged-releases\<build>" --refresh-checksums
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File packaging/test_installer.ps1 -Installer ".venv\packaged-releases\<build>\SereinVault-1.2.0-windows-x64-setup.exe" -EvidenceDirectory ".venv\packaged-releases\<build>"
+uv run --locked --group packaging python packaging/verify_release.py ".venv\packaged-releases\<build>" --refresh-checksums
 ```
 
-The test refuses to replace an existing EXE installation. It installs into a unique directory inside `.packaging-build/`, launches real Tk with a disposable account, checks message/file roundtrips, integrity, backup restoration, then uninstalls and checks a separate synthetic user-data sentinel. Windows must allow normal per-user shortcut/registry writes. Its execution-policy override applies only to that PowerShell process.
+The test refuses to replace an existing EXE installation. It installs into a unique directory inside `.venv/.packaging-build/`, launches real Tk with a disposable account, checks message/file roundtrips, integrity, backup restoration, then uninstalls and checks a separate synthetic user-data sentinel. Windows must allow normal per-user shortcut/registry writes. Its execution-policy override applies only to that PowerShell process.
 
 Each application executable also accepts an explicit `--smoke-test <new-report.json>` probe. It uses a temporary synthetic vault, never opens a personal vault, and writes a report only after successful checks. Normal launch remains GUI-only.
 

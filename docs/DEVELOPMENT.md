@@ -19,11 +19,11 @@ If VS Code has cached a previous interpreter, run **Python: Select Interpreter**
 Source files and `.vscode/` settings use workspace-relative paths, but an existing `.venv` stores absolute paths in editable installs, script trampolines, and activation scripts. After relocating the repository directory, refresh `.venv` without altering locked dependency versions:
 
 ```powershell
-uv --cache-dir .uv-cache venv --allow-existing --python 3.14.7 --offline .venv
-uv --cache-dir .uv-cache sync --locked --group packaging --reinstall --offline
+uv --cache-dir .venv/.uv-cache venv --allow-existing --python 3.14.7 --offline .venv
+uv --cache-dir .venv/.uv-cache sync --locked --group packaging --reinstall --offline
 ```
 
-Omit `--offline` if the local `.uv-cache` or Python installation is not yet populated. Reopen VS Code in the new folder and re-select `.venv` if prompted.
+Omit `--offline` if the local `.venv/.uv-cache` or Python installation is not yet populated. Reopen VS Code in the new folder and re-select `.venv` if prompted.
 
 ## Quality & Security Checks
 

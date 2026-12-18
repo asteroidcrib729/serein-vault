@@ -7,7 +7,7 @@ $evidenceRoot = [IO.Path]::GetFullPath($EvidenceDirectory)
 if (!$evidenceRoot.StartsWith(($repoRoot + '\'), [StringComparison]::OrdinalIgnoreCase)) { throw 'Evidence must stay inside this repository.' }
 $existing = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FarazHussain.SereinVault_is1'
 if (Test-Path -LiteralPath $existing) { throw 'An existing Serein Vault EXE installation must not be replaced by this test.' }
-$testRoot = Join-Path $repoRoot ('.packaging-build\install-smoke-' + [Guid]::NewGuid().ToString('N'))
+$testRoot = Join-Path $repoRoot ('.venv\.packaging-build\install-smoke-' + [Guid]::NewGuid().ToString('N'))
 $installRoot = Join-Path $testRoot 'application'
 New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $evidenceRoot -Force | Out-Null
